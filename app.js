@@ -91,6 +91,10 @@
       $('#spotlight-tags').replaceChildren(...p.tech.map(t => make('span','',t)));
       $('#spotlight-case').dataset.case=p.slug;
       $('#spotlight-repo').href=p.repo;
+      const demo=$('#spotlight-demo');
+      demo.hidden=!p.live;
+      if(p.live){demo.href=p.live;demo.setAttribute('aria-label','Open '+p.name+' live demo');}
+      else demo.removeAttribute('href');
       $('#spotlight-repo').setAttribute('aria-label','View '+p.name+' GitHub repository');
       $('#spotlight-artword').textContent=artWords[p.art] || 'CODE';
       $('#spotlight-artlabel').textContent=p.artlabel;
@@ -171,7 +175,7 @@
       fragment.append(art,make('p','drawer-category',p.type),make('h3','drawer-project-name',p.name),make('p','drawer-desc',p.desc),tagList(p.tech));
       const actions=make('div','drawer-actions');
       actions.append(makeLink(p.repo,'GitHub ↗','pill-button dark'));
-      if(p.live)actions.append(makeLink(p.live,'Live site ↗','pill-button ink-outline'));
+      if(p.live)actions.append(makeLink(p.live,'Live demo ↗','pill-button ink-outline'));
       actions.append(saveButton(p,'drawer-save'));
       fragment.append(actions);
       p.details.forEach(([title, text])=>{
@@ -246,17 +250,8 @@
     const faqs=$$('.faq-list details');
     faqs.forEach(detail=>detail.addEventListener('toggle',()=>{if(detail.open)faqs.forEach(other=>{if(other!==detail)other.open=false;});}));
 
-    // Static hosting contact: compose a real addressed email, never pretend to send it.
-    $('#contact-form').addEventListener('submit',event=>{
-      event.preventDefault();
-      const form=event.currentTarget;
-      if(!form.reportValidity())return;
-      const data=new FormData(form);
-      const body='Hi Charan,\n\n'+String(data.get('message')).trim()+'\n\n'+String(data.get('name')).trim()+'\n'+String(data.get('email')).trim();
-      const subject='Portfolio enquiry from '+String(data.get('name')).trim();
-      $('#form-note').textContent='Your email draft is ready. If your mail app does not open, email ramcharancholleti@gmail.com directly.';
-      window.location.href='mailto:ramcharancholleti@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    });
+    // The contact form uses native HTTPS POST to FormSubmit. No email app,
+    // local persistence, or simulated success is involved.
     $('#year').textContent=String(new Date().getFullYear());
 
     // GSAP + ScrollTrigger enhance smooth entrances. CSS provides an offline fallback.

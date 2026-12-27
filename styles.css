@@ -38,3 +38,27 @@
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#9a173e54 0%,transparent 30%,transparent 77%,#9d193b32 100%)}
 .hero-intro>p:last-child{color:var(--cream)}
 .contact-section{background:#c9223a}
+
+/* Full name in the approved cinematic composition, sized for both lines. */
+.hero-title.hero-full-name{font-size:clamp(110px,12.5vw,190px);inset:14% 0 8%;letter-spacing:-.04em;line-height:.82}
+.hero-title.hero-full-name>span:first-child{margin-left:1%}
+.hero-title.hero-full-name>span:last-child{margin-right:1%}
+.card-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.demo-link{font-weight:700;color:#963844}
+.spotlight-actions .spotlight-demo{background:var(--cream)}
+.spotlight-actions .spotlight-demo:hover{background:var(--ink);color:var(--cream)}
+@media(max-width:1200px){.hero-title.hero-full-name{font-size:clamp(95px,13.8vw,165px)}}
+@media(max-width:990px){.hero-title.hero-full-name{font-size:clamp(82px,14.2vw,137px)}}
+@media(max-width:780px){.hero-title.hero-full-name{font-size:clamp(65px,15vw,112px);inset:9% 0 6%}}
+@media(max-width:490px){.hero-title.hero-full-name{font-size:clamp(55px,15.2vw,70px);inset:8% 0 6%;letter-spacing:-.04em}.hero-title.hero-full-name>span:first-child,.hero-title.hero-full-name>span:last-child{margin:0}.hero-portrait{top:12%;height:86%}.hero-overline{top:0}.card-links{gap:9px}}
+@media(max-width:350px){.hero-title.hero-full-name{font-size:51px}}
+
+/* RCVERSE brand and native contact form */
+.logo-mark{font-size:21px;letter-spacing:-.08em}
+.logo-mark>span{font-size:9px;top:4px;right:4px}
+.footer .logo-mark{font-size:17px}
+.award-medal.winner{font-size:16px;letter-spacing:-.035em}
+.form-honeypot{display:none!important}
+.form-note a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:780px){.logo-mark{font-size:19px}}
+@media(max-width:490px){.logo-mark{font-size:17px}.award-medal.winner{font-size:13px}}

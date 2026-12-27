@@ -1,4 +1,4 @@
-name: Deploy Charanverse
+name: Deploy RCVERSE
 on:
   push:
     branches: [main]

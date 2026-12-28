@@ -5,6 +5,14 @@
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
     const projects = JSON.parse($('#project-data').textContent);
     const byId = new Map(projects.map(p => [p.slug, p]));
+    // The gallery also works without JavaScript. Reuse its URLs in both views.
+    const cards = $$('.project-card');
+    cards.forEach(card => {
+      const project = byId.get(card.dataset.id);
+      if (!project) return;
+      project.repo = $('.repo-link:not(.demo-link)', card)?.href;
+      project.live = $('.demo-link', card)?.href;
+    });
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const canGsap = !reduce && typeof window.gsap !== 'undefined';
     const hasScrollTrigger = canGsap && typeof window.ScrollTrigger !== 'undefined';
@@ -43,11 +51,15 @@
     };
 
     // A cart-like shortlist lets visitors save useful work locally, with no account.
-    let saved = new Set();
-    try {
-      const data = JSON.parse(localStorage.getItem('charanverse-pop-saved') || '[]');
-      if (Array.isArray(data)) saved = new Set(data.filter(id => byId.has(id)));
-    } catch {}
+    const savedKey = 'charanverse-pop-saved';
+    function readSaved() {
+      try {
+        const data = JSON.parse(localStorage.getItem(savedKey) || '[]');
+        if (Array.isArray(data)) return new Set(data.filter(id => byId.has(id)));
+      } catch {}
+      return new Set();
+    }
+    let saved = readSaved();
     function updateSaveButton(button) {
       const project = byId.get(button.dataset.save);
       if (!project) return;
@@ -63,11 +75,11 @@
     function syncSaved() {
       $$('.saved-count').forEach(counter => counter.textContent = String(saved.size));
       $$('[data-save]').forEach(updateSaveButton);
-      try { localStorage.setItem('charanverse-pop-saved', JSON.stringify([...saved])); } catch {}
     }
     function toggleSaved(id) {
       if (!byId.has(id)) return;
       if (saved.has(id)) saved.delete(id); else saved.add(id);
+      try { localStorage.setItem(savedKey, JSON.stringify([...saved])); } catch {}
       syncSaved();
       if (drawerMode === 'saved' && drawer.open) renderSaved();
     }
@@ -90,12 +102,15 @@
       $('#spotlight-desc').textContent = p.desc;
       $('#spotlight-tags').replaceChildren(...p.tech.map(t => make('span','',t)));
       $('#spotlight-case').dataset.case=p.slug;
-      $('#spotlight-repo').href=p.repo;
+      const repo = $('#spotlight-repo');
+      repo.hidden = !p.repo;
+      if (p.repo) repo.href = p.repo;
+      else repo.removeAttribute('href');
       const demo=$('#spotlight-demo');
       demo.hidden=!p.live;
       if(p.live){demo.href=p.live;demo.setAttribute('aria-label','Open '+p.name+' live demo');}
       else demo.removeAttribute('href');
-      $('#spotlight-repo').setAttribute('aria-label','View '+p.name+' GitHub repository');
+      repo.setAttribute('aria-label','View '+p.name+' GitHub repository');
       $('#spotlight-artword').textContent=artWords[p.art] || 'CODE';
       $('#spotlight-artlabel').textContent=p.artlabel;
       spotlightObject.className='spotlight-object art-'+p.art;
@@ -106,7 +121,7 @@
         dot.classList.toggle('active',active);
         if(active) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current');
       });
-      syncSaved();
+      updateSaveButton($('#spotlight-save'));
       if(canGsap && animate) {
         gsap.fromTo(spotlightCopy, {opacity:0, x:-18}, {opacity:1,x:0,duration:.40,ease:'power2.out',overwrite:true});
         gsap.fromTo(spotlightObject, {opacity:0, x:35, scale:.82, rotation:5}, {opacity:1,x:0,scale:1,rotation:-3,duration:.65,ease:'back.out(1.2)',overwrite:true});
@@ -124,16 +139,20 @@
       }
     });
     let swipeStart=null;
-    $('.spotlight-art').addEventListener('touchstart',event=>{swipeStart=event.changedTouches[0].clientX;},{passive:true});
+    $('.spotlight-art').addEventListener('touchstart',event=>{
+      swipeStart=event.touches.length===1 ? event.touches[0] : null;
+    },{passive:true});
+    $('.spotlight-art').addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});
     $('.spotlight-art').addEventListener('touchend',event=>{
       if(swipeStart===null)return;
-      const delta=event.changedTouches[0].clientX-swipeStart; swipeStart=null;
-      if(Math.abs(delta)>50) showProject(index+(delta>0?-1:1));
+      const end=event.changedTouches[0];
+      const dx=end.clientX-swipeStart.clientX, dy=end.clientY-swipeStart.clientY;
+      swipeStart=null;
+      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) showProject(index+(dx>0?-1:1));
     },{passive:true});
 
     // Project filters. The complete gallery is ordinary HTML, even without JavaScript.
     const filterButtons=$$('.filter');
-    const cards=$$('.project-card');
     function filterGallery(category) {
       let count=0;
       filterButtons.forEach(button => {
@@ -174,7 +193,7 @@
       art.setAttribute('aria-hidden','true');art.append(make('span','art-object art-'+p.art));
       fragment.append(art,make('p','drawer-category',p.type),make('h3','drawer-project-name',p.name),make('p','drawer-desc',p.desc),tagList(p.tech));
       const actions=make('div','drawer-actions');
-      actions.append(makeLink(p.repo,'GitHub ↗','pill-button dark'));
+      if(p.repo)actions.append(makeLink(p.repo,'GitHub ↗','pill-button dark'));
       if(p.live)actions.append(makeLink(p.live,'Live demo ↗','pill-button ink-outline'));
       actions.append(saveButton(p,'drawer-save'));
       fragment.append(actions);
@@ -225,6 +244,13 @@
       if(returnFocus&&returnFocus.isConnected) returnFocus.focus();
       returnFocus=null;
     });
+    window.addEventListener('storage', event => {
+      if (event.key !== savedKey && event.key !== null) return;
+      saved = readSaved();
+      syncSaved();
+      if (drawerMode === 'saved' && drawer.open) renderSaved();
+    });
+    syncSaved();
     showProject(0,false);
 
     // Compact responsive navigation and active-section indication.
@@ -234,6 +260,9 @@
     $$('a',nav).forEach(link=>link.addEventListener('click',()=>setMenu(false)));
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus();}});
     document.addEventListener('click',event=>{if(nav.classList.contains('open')&&!nav.contains(event.target)&&!menu.contains(event.target))setMenu(false);});
+    document.addEventListener('focusin',event=>{
+      if(nav.classList.contains('open')&&!nav.contains(event.target)&&!menu.contains(event.target))setMenu(false);
+    });
     window.addEventListener('resize',()=>{if(innerWidth>780)setMenu(false);});
     const sections=$$('main section[id]'),navLinks=$$('a',nav);
     let scheduled=false;

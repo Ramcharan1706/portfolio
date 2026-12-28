@@ -39,19 +39,43 @@
 .hero-intro>p:last-child{color:var(--cream)}
 .contact-section{background:#c9223a}
 
-/* Full name in the approved cinematic composition, sized for both lines. */
-.hero-title.hero-full-name{font-size:clamp(110px,12.5vw,190px);inset:14% 0 8%;letter-spacing:-.04em;line-height:.82}
-.hero-title.hero-full-name>span:first-child{margin-left:1%}
-.hero-title.hero-full-name>span:last-child{margin-right:1%}
 .card-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .demo-link{font-weight:700;color:#963844}
 .spotlight-actions .spotlight-demo{background:var(--cream)}
 .spotlight-actions .spotlight-demo:hover{background:var(--ink);color:var(--cream)}
-@media(max-width:1200px){.hero-title.hero-full-name{font-size:clamp(95px,13.8vw,165px)}}
-@media(max-width:990px){.hero-title.hero-full-name{font-size:clamp(82px,14.2vw,137px)}}
-@media(max-width:780px){.hero-title.hero-full-name{font-size:clamp(65px,15vw,112px);inset:9% 0 6%}}
-@media(max-width:490px){.hero-title.hero-full-name{font-size:clamp(55px,15.2vw,70px);inset:8% 0 6%;letter-spacing:-.04em}.hero-title.hero-full-name>span:first-child,.hero-title.hero-full-name>span:last-child{margin:0}.hero-portrait{top:12%;height:86%}.hero-overline{top:0}.card-links{gap:9px}}
-@media(max-width:350px){.hero-title.hero-full-name{font-size:51px}}
+
+/* Keep both lines of the name clear of the portrait and floating artwork. */
+.hero-heading{position:absolute;left:0;top:46%;transform:translateY(-50%);z-index:1}
+.hero-overline{position:static;margin:0 0 20px 4px;font-size:clamp(14px,1.6vw,23px)}
+.hero-title.hero-full-name{position:static;font-size:min(10vw,139px);line-height:.86;letter-spacing:-.035em}
+.hero-title.hero-full-name>span{align-self:flex-start;margin:0}
+.hero-title.hero-full-name>span:last-child{margin-top:.06em}
+.hero-portrait{left:74%;top:1%;height:100%;width:39%}
+.hero-ring{left:74%}
+.float-ai{left:52%;top:auto;bottom:6%}
+.float-web3{right:0;top:6%}
+.float-web{right:0;top:auto;bottom:8%}
+.float-art{width:clamp(74px,9vw,135px);height:clamp(68px,8vw,123px)}
+@media(max-width:780px){
+  .hero-stage{height:clamp(490px,94vw,570px);margin-top:20px}
+  .hero-heading{position:static;align-self:start;transform:none;text-align:center}
+  .hero-overline{font-size:clamp(12px,2.4vw,16px);margin:0 0 10px}
+  .hero-title.hero-full-name{font-size:min(17vw,94px)}
+  .hero-title.hero-full-name>span{align-self:center}
+  .hero-portrait{left:50%;width:65%;top:auto;bottom:0;height:59%}
+  .hero-ring{left:50%;top:66%}
+  .float-ai{left:0;bottom:19%}
+  .float-web3{top:auto;bottom:32%}
+  .float-web{bottom:5%}
+  .float-art{width:clamp(56px,16vw,86px);height:clamp(50px,14vw,76px)}
+}
+@media(max-width:490px){
+  .hero-stage{height:clamp(393px,110vw,480px)}
+  .hero-portrait{width:68%;height:61%}
+  .float-tag{font-size:9px;padding:4px 6px}
+  .card-links{gap:9px}
+}
+@media print{.hero-heading{position:static;transform:none}.hero-title.hero-full-name{font-size:52px}}
 
 /* RCVERSE brand and native contact form */
 .logo-mark{font-size:21px;letter-spacing:-.08em}
@@ -62,3 +86,46 @@
 .form-note a{text-decoration:underline;text-underline-offset:2px}
 @media(max-width:780px){.logo-mark{font-size:19px}}
 @media(max-width:490px){.logo-mark{font-size:17px}.award-medal.winner{font-size:13px}}
+
+/* Compact menus must fit a landscape screen and stay usable without scripts. */
+.menu-contact{display:none}
+@media(max-width:780px){
+  .nav-links.open{max-height:calc(100vh - 92px);max-height:calc(100dvh - 92px);overflow-y:auto}
+}
+@media(max-width:350px){.menu-contact{display:block}}
+.card-art .art-label{max-width:calc(100% - 74px)}
+.saved-item>div{min-width:0;overflow-wrap:anywhere}
+.slide-dot:after{inset:-9px -4px}
+@media(max-width:490px){
+  .spotlight-controls{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;justify-items:center}
+  .slide-dots{grid-row:2;grid-column:1/-1;gap:0}
+  .slide-dot,.slide-dot.active{width:26px;height:32px;background:transparent;border:0}
+  .slide-dot:after{inset:11px 8px;border-radius:50%;border:1px solid var(--ink)}
+  .slide-dot.active:after{background:var(--ink);transform:scale(1.4)}
+  .slide-count{font-size:13px;white-space:nowrap}
+  .skill-card{overflow-wrap:anywhere}
+  .contact-form input,.contact-form textarea{min-width:0;font-size:16px}
+}
+
+/* A cricket photo spread alongside the personal story. */
+.idol-section{background:var(--yellow);border-block:1.5px solid var(--ink)}
+.idol-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:6%}
+.idol-copy .eyebrow{display:flex;align-items:center;gap:10px}
+.idol-copy .eyebrow span{font-size:21px;color:var(--red-deep)}
+.idol-copy h2{font:800 clamp(70px,9vw,136px)/.9 var(--display);text-transform:uppercase;letter-spacing:-.035em;margin:14px 0 24px}
+.idol-copy h2 span{color:var(--red-deep)}
+.idol-copy p:not(.eyebrow){max-width:49ch;margin-top:14px;line-height:1.6}
+.idol-copy p.idol-lead{font-size:clamp(21px,2vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.035em;max-width:28ch}
+.idol-photos{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(6px,1vw,15px);width:100%;aspect-ratio:1.5}
+.idol-photos img{height:100%;min-height:0;min-width:0;object-fit:cover;border:2px solid var(--ink);border-radius:clamp(14px,2vw,30px);box-shadow:3px 4px 0 var(--ink)}
+.idol-photos img:first-child{grid-row:span 2}
+.idol-number{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) rotate(-10deg);display:grid;place-items:center;width:clamp(48px,6vw,90px);aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);box-shadow:3px 3px var(--ink);background:var(--lime);font:800 clamp(34px,4.5vw,68px)/1 var(--display)}
+.photo-credits{margin-top:18px;font-size:13px}
+.photo-credits summary{width:fit-content;cursor:pointer;font-weight:700;padding-block:5px}
+.photo-credits ul{padding-left:18px;margin:6px 0}
+.photo-credits a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:780px){
+  .idol-grid{grid-template-columns:1fr;gap:26px}
+  .idol-copy h2{font-size:clamp(66px,17vw,104px);margin-bottom:17px}
+  .idol-copy p:not(.eyebrow):not(.idol-lead){font-size:15px}
+}
